@@ -1,0 +1,58 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+// Estado do usuario e tambem do anuncio.
+model State {
+  id    Int    @id @default(autoincrement())
+  name  String @unique
+  users User[]
+  ads   Ad[]
+}
+
+// Categoria usada para agrupar anuncios.
+// O slug ajuda a montar URLs e nomes de imagens no frontend.
+model Category {
+  id   Int    @id @default(autoincrement())
+  name String
+  slug String @unique
+  ads  Ad[]
+}
+
+// Usuario cadastrado no sistema.
+// A senha e salva como hash, nunca em texto puro.
+model User {
+  id           Int     @id @default(autoincrement())
+  name         String
+  email        String  @unique
+  stateId      Int
+  state        State   @relation(fields: [stateId], references: [id])
+  passwordHash String
+  token        String?
+  ads          Ad[]
+}
+
+// Anuncio publicado por um usuario.
+// images usa JSON para guardar uma lista de arquivos e a imagem principal.
+model Ad {
+  id              Int      @id @default(autoincrement())
+  userId          Int
+  user            User     @relation(fields: [userId], references: [id])
+  stateId         Int
+  state           State    @relation(fields: [stateId], references: [id])
+  categoryId      Int
+  category        Category @relation(fields: [categoryId], references: [id])
+  images          Json     @default("[]")
+  dateCreated     DateTime @default(now())
+  title           String
+  price           Float    @default(0)
+  priceNegotiable Boolean  @default(false)
+  description     String   @db.Text
+  views           Int      @default(0)
+  status          Boolean  @default(true)
+}
