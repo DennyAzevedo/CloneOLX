@@ -4,6 +4,8 @@ import { checkSchema } from 'express-validator'
 // Campos opcionais permitem enviar somente o que precisa ser alterado.
 export default {
 	editAction: checkSchema({
+		// O token e obrigatorio porque a edicao so pode acontecer com usuario autenticado.
+		// Os demais campos sao opcionais para permitir edicao parcial do cadastro.
 		token: {
 			notEmpty: true
 		},

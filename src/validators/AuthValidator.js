@@ -4,6 +4,8 @@ import { checkSchema } from 'express-validator'
 // Eles impedem que dados incompletos ou mal formatados cheguem a regra de negocio.
 export default {
 	signup: checkSchema({
+		// Nesta etapa validamos o cadastro antes de chegar no controller.
+		// Se o dado estiver invalido, a regra de negocio nem e executada.
 		name: {
 			trim: true,
 			isLength: {
@@ -29,6 +31,8 @@ export default {
 	}),
 	signin: checkSchema({
 		email: {
+		// O login tambem passa por validacao basica de formato.
+		// Assim o controller pode focar em consultar o banco e comparar a senha.
 			isEmail: true,
 			normalizeEmail: true,
 			errorMessage: 'E-mail inválido'

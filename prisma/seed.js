@@ -22,6 +22,7 @@ const categories = [
 
 async function main() {
 	// upsert evita duplicacao: cria se nao existir, atualiza se ja existir.
+	// Essa estrategia e didatica porque permite rodar o seed varias vezes sem erro.
 	for (const s of states) {
 		await prisma.state.upsert({
 			where: { name: s.name },
@@ -30,6 +31,7 @@ async function main() {
 		})
 	}
 	for (const c of categories) {
+		// Aqui os dados iniciais de categorias funcionam como base para os testes da API.
 		await prisma.category.upsert({
 			where: { slug: c.slug },
 			update: { name: c.name },

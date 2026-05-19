@@ -11,6 +11,7 @@ datasource db {
 model State {
   id    Int    @id @default(autoincrement())
   name  String @unique
+  // Um estado pode ter varios usuarios cadastrados e varios anuncios publicados.
   users User[]
   ads   Ad[]
 }
@@ -21,6 +22,7 @@ model Category {
   id   Int    @id @default(autoincrement())
   name String
   slug String @unique
+  // A categoria tambem se relaciona com varios anuncios.
   ads  Ad[]
 }
 
@@ -31,6 +33,7 @@ model User {
   name         String
   email        String  @unique
   stateId      Int
+  // stateId e a chave estrangeira que liga o usuario a um registro da tabela State.
   state        State   @relation(fields: [stateId], references: [id])
   passwordHash String
   token        String?
@@ -42,12 +45,14 @@ model User {
 model Ad {
   id              Int      @id @default(autoincrement())
   userId          Int
+  // userId, stateId e categoryId mostram o relacionamento do anuncio com outras tabelas.
   user            User     @relation(fields: [userId], references: [id])
   stateId         Int
   state           State    @relation(fields: [stateId], references: [id])
   categoryId      Int
   category        Category @relation(fields: [categoryId], references: [id])
   images          Json     @default("[]")
+  // images e Json porque guardamos uma lista de objetos com url e marca de imagem principal.
   dateCreated     DateTime @default(now())
   title           String
   price           Float    @default(0)

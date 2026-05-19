@@ -12,6 +12,7 @@ const parseId = (value) => {
 export default {
 	signin: async (req, res) => {
 		// validationResult le os erros gerados pelos validators da rota.
+		// Assim o controller so continua quando o formato basico do login esta correto.
 		const errors = validationResult(req)
 		if (!errors.isEmpty()) {
 			res.json({ error: errors.mapped() })
@@ -34,6 +35,7 @@ export default {
 		}
 
 		// Gera um token simples para identificar o usuario nas proximas requisicoes.
+		// O valor nao precisa ser previsivel; ele so precisa ser diferente para cada login.
 		const payload = (Date.now() + Math.random()).toString()
 		const token = await bcrypt.hash(payload, 10)
 		await prisma.user.update({
@@ -61,6 +63,7 @@ export default {
 		}
 
 		// O cadastro exige que o estado enviado exista na tabela State.
+		// Isso mostra na pratica como uma tabela se relaciona com outra no banco.
 		const stateId = parseId(data.state)
 		if (!stateId) {
 			res.json({

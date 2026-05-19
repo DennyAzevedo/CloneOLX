@@ -12,7 +12,7 @@ import apiRoutes from './src/routes.js'
 const __dirname = dirname(fileURLToPath(import.meta.url))
 
 // Testa a conexao com o banco logo ao iniciar a API.
-// Isso ajuda a identificar rapidamente problemas no MySQL ou no DATABASE_URL.
+// Se falhar aqui, o problema normalmente esta no MySQL ou no DATABASE_URL.
 prisma
 	.$connect()
 	.then(() => console.log('MySQL (Prisma) conectado.'))
@@ -20,7 +20,8 @@ prisma
 
 const server = express()
 
-// Middlewares globais: configuram CORS, JSON, formularios, upload e arquivos publicos.
+// Middlewares globais.
+// Eles precisam ser registrados antes das rotas para que toda a API use a mesma configuracao.
 server.use(cors())
 server.use(express.json())
 server.use(express.urlencoded({ extended: true }))
@@ -28,6 +29,7 @@ server.use(fileupload())
 server.use(express.static(join(__dirname, 'public')))
 
 // Todas as rotas da aplicacao ficam centralizadas no arquivo src/routes.js.
+// Isso evita espalhar endpoints pelo projeto e deixa a manutencao mais simples.
 server.use('/', apiRoutes)
 
 server.listen(process.env.PORT, () => {

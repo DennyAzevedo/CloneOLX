@@ -11,6 +11,7 @@ const parseId = (value) => {
 export default {
 	getStates: async (req, res) => {
 		// Lista os estados para preencher selects no frontend.
+		// Em aula, e um bom exemplo de leitura simples no banco com ordenacao.
 		const states = await prisma.state.findMany({ orderBy: { name: 'asc' } })
 		res.json({ states })
 	},
@@ -28,6 +29,7 @@ export default {
 
 		let adList = []
 		// Monta uma resposta mais amigavel, incluindo o slug da categoria de cada anuncio.
+		// Essa transformacao e importante porque a tela nao precisa receber todos os dados brutos do banco.
 		for (let i in ads) {
 			const cat = await prisma.category.findUnique({ where: { id: ads[i].categoryId } })
 			adList.push({
@@ -62,6 +64,7 @@ export default {
 
 		// O objeto updates recebe apenas os campos enviados na requisicao.
 		// Isso permite atualizar parcialmente o cadastro do usuario.
+		// Em termos de aula, isso ajuda a mostrar a diferenca entre criar e editar dados.
 		if (data.name) {
 			updates.name = data.name
 		}

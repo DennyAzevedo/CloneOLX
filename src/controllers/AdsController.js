@@ -12,6 +12,7 @@ const parseId = (value) => {
 const addImage = async (buffer) => {
 	let newName = `${uuidv4()}.jpg`
 	let tmpImg = await jimp.read(buffer)
+	// cover ajusta a imagem para um quadrado, o que ajuda a padronizar a galeria.
 	tmpImg.cover(500, 500).quality(80).write(`./public/media/${newName}`)
 	return newName
 }
@@ -22,6 +23,7 @@ export default {
 		let categories = []
 
 		// A API devolve tambem a URL da imagem da categoria para facilitar o frontend.
+		// Isso evita que a tela precise montar caminhos manualmente.
 		for (let i in cats) {
 			categories.push({
 				...cats[i],
@@ -34,6 +36,7 @@ export default {
 		let { title, price, priceneg, desc, cat, token } = req.body
 
 		// O anuncio sempre pertence ao usuario identificado pelo token.
+		// Assim o backend nao depende apenas do que veio na tela para saber quem criou o anuncio.
 		const user = await prisma.user.findFirst({ where: { token } })
 		if (!user) {
 			res.json({ error: 'Usuário não encontrado' })
@@ -116,6 +119,7 @@ export default {
 		let { sort = 'asc', offset = 0, limit = 8, q, cat, state } = req.query
 
 		// O objeto where e montado dinamicamente conforme os filtros enviados na URL.
+		// Esse padrao aparece bastante em buscas com filtros opcionais.
 		const where = { status: true }
 		if (q) {
 			where.title = { contains: q }
@@ -137,6 +141,7 @@ export default {
 		const total = await prisma.ad.count({ where })
 
 		// skip e take implementam paginacao simples.
+		// Junto com count, eles permitem montar listagens com total de resultados.
 		const adsData = await prisma.ad.findMany({
 			where,
 			orderBy: { dateCreated: sort == 'desc' ? 'desc' : 'asc' },
@@ -183,6 +188,7 @@ export default {
 		}
 
 		// Ao abrir o detalhe do anuncio, incrementamos o contador de visualizacoes.
+		// Isso mostra uma operacao de leitura que tambem gera uma escrita no banco.
 		await prisma.ad.update({
 			where: { id: ad.id },
 			data: { views: ad.views + 1 }
@@ -199,6 +205,7 @@ export default {
 		let others = []
 		if (other) {
 			// Quando other e enviado, a API retorna outros anuncios do mesmo usuario.
+			// Esse recurso ajuda a montar a pagina de detalhe com sugestoes relacionadas.
 			const otherData = await prisma.ad.findMany({
 				where: { status: true, userId: ad.userId }
 			})
@@ -261,6 +268,7 @@ export default {
 
 		// Apenas os campos enviados entram em updates.
 		// Isso permite editar parcialmente o anuncio.
+		// O fluxo tambem mostra como tratar uploads novos sem apagar as imagens antigas.
 		let updates = {}
 		if (title) {
 			updates.title = title
